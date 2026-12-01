@@ -5,6 +5,19 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-01
+
+### Added
+
+- **feat(chequeras)**: planilla de pagos **filtrada por sede**: `GET /api/tesoreria/report/chequeras/planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}` descarga `pagos.xlsx` con los pagos de una sola sede (`geograficaId`). El endpoint previo sin sede sigue respondiendo la planilla completa —consulta la sede `0`, que el core interpreta como todas— y conserva el archivo intermedio `pagos.{facultadId}.{tipoChequeraId}.{lectivoId}.xlsx`; la variante con sede agrega el sufijo `.{geograficaId}` a ese archivo.
+- Nuevo puerto `ChequeraPagoPlanillaRepository`, modelo de dominio `ChequeraPagoPlanilla`, DTO `ChequeraPagoPlanillaDto`, adaptador `FeignChequeraPagoPlanillaRepositoryAdapter` y método `findPlanilla` en `ChequeraPagoClient` (`GET /api/tesoreria/core/chequeraPago/planilla/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}`). El core entrega la fila ya resuelta (facultad, lectivo, tipo de chequera, sede, persona, mes, año, fecha, importe, tipo de pago y emails), sin transferir el grafo anidado de chequera/cuota/serie/persona/domicilio.
+- Test `GeneratePlanillaPagosUseCaseImplTest`: verifica las columnas de la planilla plana con la sede pedida y que la variante sin sede consulte la sede `0`.
+
+### Changed
+
+- `GeneratePlanillaPagosUseCase` y `ChequerasReportService.generatePlanillaPagos` agregan la sobrecarga con `geograficaId`; la versión de tres argumentos delega en ella con `null`.
+- La planilla de pagos escribe los textos nulos como celdas vacías y reemplaza persona, mes, año, fecha e importe nulos por `0` o vacío, para que un dato faltante del core no rompa la generación ni escriba celdas inválidas.
+
 ## [0.19.0] - 2026-11-24
 
 ### Added
