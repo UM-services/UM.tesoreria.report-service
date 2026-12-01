@@ -2,7 +2,7 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.20.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Version](https://img.shields.io/badge/Version-0.21.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-brightgreen)](https://spring.io/projects/spring-cloud)
 [![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
@@ -30,6 +30,7 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Planillas de borradores abiertos por sede (geográfica): horizontal (una fila por borrador) y vertical (una fila por cuota), sin columnas de pagos
 - Descarga en un ZIP de varias planillas de detalle (horizontal o vertical) para una lista de facultades y sedes, con hasta 50 destinos por pedido; el ZIP puede armarse con chequeras emitidas o con borradores abiertos
 - Planillas de pagos con información de contacto (emails institucional y personal) y filtro opcional por sede (geográfica)
+- Reportes PDF del módulo Contratados: contrato individual con cláusula opcional, facturas pendientes por facultad y sede, personas excluidas de acreditación y detalle de un envío acreditado
 - Generación de planilla de "Lectivo Total Imputación" desde el módulo contable
 - Generación de PDF "Estado de Chequera" (dos hojas: cuotas por producto con subtotales y débitos automáticos agrupados por tipo)
 - Generación del PDF independiente "Materias inscriptas", con bloques por fuente, estados y tablas por curso y período
@@ -191,3 +192,29 @@ los datos faltantes se escriben como vacío o `0`.
 El archivo intermedio se llama `pagos.{facultadId}.{tipoChequeraId}.{lectivoId}.xlsx` y, cuando se usa
 la variante con sede (aunque se pida `0`), `pagos.{facultadId}.{tipoChequeraId}.{lectivoId}.{geograficaId}.xlsx`;
 la descarga siempre se sirve como `pagos.xlsx`.
+
+### Reportes de contratados
+
+`GET /api/tesoreria/report/contratados/contrato/{contratoId}/{clausula}`
+
+`GET /api/tesoreria/report/contratados/facturas/pendientes/{facultadId}/{geograficaId}`
+
+`GET /api/tesoreria/report/contratados/excluidos`
+
+`GET /api/tesoreria/report/contratados/envios/{fecha}/{envio}`
+
+Descargas en PDF del módulo Contratados. La primera emite `contrato-{contratoId}.pdf` con la constancia de
+datos del contrato: contratado, documento (`personaId / documentoId`), CUIT, domicilio, unidad académica,
+sede, cargo, vigencia, meses, primer vencimiento y canon mensual y total en números y letras, más los
+espacios de firma; cuando `clausula` vale `1` agrega una cláusula adicional. El cuerpo legal del contrato
+no está en el código (la plantilla Crystal `rptContrato.rpt` lo guarda comprimido), así que el PDF emite la
+constancia de datos y queda pendiente transcribir el texto legal desde la plantilla institucional.
+
+Las otras tres descargan `contratados-pendientes.pdf` (A4 horizontal, una fila por factura pendiente con orden,
+apellido y nombre, desde, hasta, comprobante, fecha, importe y lugar, más el total),
+`contratados-excluidos.pdf` (A4 vertical, documento, apellido y nombre y total pendiente de las personas
+excluidas de acreditación) y `contratados-envio-{envio}.pdf` (A4 vertical, facturas del envío acreditado con
+orden, apellido y nombre, comprobante, fecha, importe y CBU, más el total acreditado). Los datos salen del
+core (`/api/tesoreria/core`) con rutas por path variable; los nulos se escriben como vacío, `0` o `—`, y
+fechas e importes usan formato es-AR. Los archivos se generan en `path.reports` con nombre único y se
+eliminan al cerrarse la descarga.
