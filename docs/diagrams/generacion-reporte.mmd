@@ -18,6 +18,9 @@ sequenceDiagram
     participant GenerateLectivoTotalImputacionReportUseCaseImpl
     participant LectivoTotalImputacionClient
     participant LectivoClient
+    participant ContratadosReportController
+    participant ContratadosReportService
+    participant ContratadosClient
     participant Adapters as "Feign Adapters"
     participant CoreService as "Core Services"
 
@@ -144,4 +147,23 @@ sequenceDiagram
     GenerateLectivoTotalImputacionReportUseCaseImpl-->>-ContableReportService: filename del reporte
     ContableReportService-->>-ContableReportController: filename
     ContableReportController-->>-User: ResponseEntity<Resource>
+
+    User->>+ContratadosReportController: GET /api/tesoreria/report/contratados/contrato/{contratoId}/{clausula}
+    ContratadosReportController->>+ContratadosReportService: generateContrato(contratoId, clausula)
+    ContratadosReportService->>+ContratadosClient: findContrato / findPersona / findDomicilio / findFacultad / findGeografica
+    ContratadosClient->>+CoreService: GET /api/tesoreria/core/contrato/{contratoId} y lecturas relacionadas
+    CoreService-->>-ContratadosClient: Contrato, persona, domicilio, facultad y sede
+    ContratadosClient-->>-ContratadosReportService: DTOs del contrato
+    Note over ContratadosReportService: Constancia de datos del contrato<br/>Canon mensual y total en números y letras<br/>Firmas y cláusula adicional cuando clausula = 1
+    ContratadosReportService-->>-ContratadosReportController: filename
+    ContratadosReportController-->>-User: contrato-{contratoId}.pdf
+
+    User->>+ContratadosReportController: GET /facturas/pendientes/{facultadId}/{geograficaId} o /excluidos o /envios/{fecha}/{envio}
+    ContratadosReportController->>+ContratadosReportService: generatePendientes / generateExcluidos / generateEnvio
+    ContratadosReportService->>+ContratadosClient: findPendientes / findExcluidos / findFacturasByEnvio
+    ContratadosClient->>+CoreService: GET /api/tesoreria/core/contratofactura/... y /contratoexcluido/
+    CoreService-->>-ContratadosClient: Facturas y personas excluidas
+    Note over ContratadosReportService: Una fila por factura o persona excluida<br/>Importes y totales en formato es-AR
+    ContratadosReportService-->>-ContratadosReportController: filename
+    ContratadosReportController-->>-User: contratados-pendientes.pdf, contratados-excluidos.pdf o contratados-envio-{envio}.pdf
 ```
