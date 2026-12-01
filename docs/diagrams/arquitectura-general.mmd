@@ -6,6 +6,7 @@ graph TD
     D["Core Service: Lectivo"]
     E["Core Service: Geográfica"]
     EE["Core Service: Contable"]
+    B2["Core Service: Contratados"]
 
     subgraph "Hexagonal: Infrastructure Layer (Chequeras)"
         F["ChequerasReportController"]
@@ -37,6 +38,13 @@ graph TD
         J2 --> K2
     end
 
+    subgraph "Hexagonal: Infrastructure Layer (Contratados)"
+        F3["ContratadosReportController"]
+        G6["ContratadosClient"]
+        K3["DTOs Contratados"]
+        G6 --> K3
+    end
+
     subgraph "Hexagonal: Application Layer"
         L["ChequerasReportService"]
         M["GeneratePlanillaDetalleUseCase"]
@@ -61,6 +69,7 @@ graph TD
         T4 -.-> P
         T5 -.-> P
         L2 --> S
+        L3["ContratadosReportService"]
     end
 
     subgraph "Hexagonal: Domain Layer"
@@ -90,4 +99,8 @@ graph TD
     J --> D
     J --> E
     J2 --> EE
+    A --> F3
+    F3 --> L3
+    L3 --> G6
+    G6 --> B2
 ```

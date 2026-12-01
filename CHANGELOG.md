@@ -5,6 +5,16 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-01
+
+### Added
+
+- **feat(contratados)**: reportes PDF del módulo Contratados (menú «Contratos» de prjGestion) bajo `/api/tesoreria/report/contratados`: `GET /contrato/{contratoId}/{clausula}` descarga `contrato-{contratoId}.pdf` con la constancia de datos del contrato —contratado, documento (`personaId / documentoId`), CUIT, domicilio, unidad académica, sede, cargo, vigencia, meses, primer vencimiento y canon mensual/total en números y letras, con los espacios de firma— y agrega una cláusula adicional cuando `clausula` vale `1`; el cuerpo legal no está en el código (la plantilla Crystal `rptContrato.rpt` lo guarda comprimido), por lo que queda pendiente transcribirlo desde la plantilla institucional.
+- `GET /facturas/pendientes/{facultadId}/{geograficaId}` descarga `contratados-pendientes.pdf` (A4 horizontal) con una fila por factura pendiente —orden, apellido y nombre, desde, hasta, comprobante (descripción, prefijo y número), fecha, importe y lugar— y el total; `GET /excluidos` descarga `contratados-excluidos.pdf` (A4 vertical) con documento, apellido y nombre, total pendiente y total general de las personas excluidas de acreditación; `GET /envios/{fecha}/{envio}` descarga `contratados-envio-{envio}.pdf` (A4 vertical) con las facturas del envío acreditado —orden, apellido y nombre, comprobante, fecha, importe y CBU— y el total acreditado.
+- `ContratadosClient` (`@FeignClient` con `contextId = "contratadosClient"` y `path = "/api/tesoreria/core"`) con rutas por path variable para contrato, persona, domicilio, facultad, sede, comprobante, pendientes por facultad y sede, facturas por contrato y por envío y excluidos; nuevos DTO `ContratoDto`, `ContratoFacturaDto`, `ContratoExcluidoDto`, `PersonaDto`, `DomicilioDto`, `FacultadDto`, `GeograficaDto` y `ComprobanteDto`. Si el core no devuelve el domicilio, la facultad o la sede, el contrato se emite sin ese dato.
+- `ContratadosReportService` arma los PDF con OpenPDF: encabezado «UNIVERSIDAD DE MENDOZA», tablas con encabezado repetido, fecha `dd/MM/yyyy` e importes es-AR (`#,##0.00`); los valores nulos se escriben como vacío, `0` o `—`. Cada archivo se crea en `path.reports` con nombre único y se elimina al cerrarse el stream de descarga.
+- Test `ContratadosReportServiceTest`: genera los cuatro PDF (contrato con cláusula, pendientes, excluidos y envío) y verifica que el contenido es un PDF válido y no vacío.
+
 ## [0.20.0] - 2026-12-01
 
 ### Added

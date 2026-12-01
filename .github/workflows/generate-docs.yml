@@ -83,7 +83,7 @@ jobs:
                   <h2>🏗️ Arquitectura General</h2>
                   <div class="mermaid">
           EOF
-          sed '1d;$d' docs/diagrams/arquitectura-general.mmd >> docs/index.html
+          sed '1d;$d' docs/diagrams/arquitectura-general.mmd | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' >> docs/index.html
           cat >> docs/index.html << 'EOF'
                   </div>
               </div>
@@ -95,7 +95,7 @@ jobs:
                   <h2>🔄 Diagrama de Secuencia: Generación de Reportes</h2>
                   <div class="mermaid">
           EOF
-          sed '1d;$d' docs/diagrams/generacion-reporte.mmd >> docs/index.html
+          sed '1d;$d' docs/diagrams/generacion-reporte.mmd | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' >> docs/index.html
           cat >> docs/index.html << 'EOF'
                   </div>
               </div>
