@@ -21,20 +21,17 @@ sequenceDiagram
     participant Adapters as "Feign Adapters"
     participant CoreService as "Core Services"
 
-    User->>+ChequerasReportController: GET /planilla/pagos/{facultadId}/{tipoChequeraId}/{lectivoId}
-    ChequerasReportController->>+ChequerasReportService: generatePlanillaPagos()
-    ChequerasReportService->>+GeneratePlanillaPagosUseCase: execute()
-    GeneratePlanillaPagosUseCase->>+Adapters: findAllByFacultadIdAndTipoChequeraIdAndLectivoId()
-    Adapters->>+CoreService: GET /api/tesoreria/core/chequeraPago
-    CoreService-->>-Adapters: Lista de ChequeraPago
-    Adapters-->>-GeneratePlanillaPagosUseCase: Lista de ChequeraPago
-    loop Para cada pago
-        GeneratePlanillaPagosUseCase->>GeneratePlanillaPagosUseCase: Extraer datos de cuota, serie y domicilio
-        Note over GeneratePlanillaPagosUseCase: Incluye email institucional y personal<br/>desde chequeraSerie.domicilio
-    end
+    User->>+ChequerasReportController: GET /planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}
+    ChequerasReportController->>+ChequerasReportService: generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId, geograficaId)
+    ChequerasReportService->>+GeneratePlanillaPagosUseCase: generatePlanillaPagos()
+    GeneratePlanillaPagosUseCase->>+Adapters: findPlanilla()
+    Adapters->>+CoreService: GET /api/tesoreria/core/chequeraPago/planilla/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}
+    CoreService-->>-Adapters: Lista de ChequeraPagoPlanilla
+    Adapters-->>-GeneratePlanillaPagosUseCase: Filas planas de la planilla
+    Note over GeneratePlanillaPagosUseCase: Sin geograficaId consulta la sede 0 (todas)<br/>Una fila por pago con facultad, lectivo, tipo de chequera,<br/>sede, persona, mes, año, fecha, importe, tipo de pago<br/>y emails institucional y personal
     GeneratePlanillaPagosUseCase-->>-ChequerasReportService: Reporte Excel generado
     ChequerasReportService-->>-ChequerasReportController: ResponseEntity<Resource>
-    ChequerasReportController-->>-User: ResponseEntity<Resource>
+    ChequerasReportController-->>-User: pagos.xlsx
 
     User->>+ChequerasReportController: GET /planilla/detalle/{facultadId}/{lectivoId}/{geograficaId}
     ChequerasReportController->>+ChequerasReportService: generatePlanillaDetalle()
