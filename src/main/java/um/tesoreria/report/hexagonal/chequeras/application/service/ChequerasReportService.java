@@ -54,6 +54,11 @@ public class ChequerasReportService {
         return generatePlanillaPagosUseCase.generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId);
     }
 
+    public String generatePlanillaPagos(Integer facultadId, Integer tipoChequeraId, Integer lectivoId,
+                                        Integer geograficaId) {
+        return generatePlanillaPagosUseCase.generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId, geograficaId);
+    }
+
     public String generateEstadoChequera(Integer facultadId, Integer tipoChequeraId, Long chequeraSerieId,
                                          Integer alternativaId) {
         return generateEstadoChequeraUseCase.generateEstadoChequera(facultadId, tipoChequeraId, chequeraSerieId,
