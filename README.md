@@ -2,9 +2,10 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.19.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Version](https://img.shields.io/badge/Version-0.20.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-brightgreen)](https://spring.io/projects/spring-cloud)
+[![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
 [![SpringDoc OpenAPI](https://img.shields.io/badge/SpringDoc%20OpenAPI-3.1.1-blue)](https://springdoc.org/)
 [![Apache POI](https://img.shields.io/badge/Apache%20POI-6.0.0-red)](https://poi.apache.org/)
 [![OpenPDF](https://img.shields.io/badge/OpenPDF-3.0.5-red)](https://github.com/LibrePDF/OpenPDF)
@@ -28,7 +29,7 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Generación de planillas de detalle por sede (geográfica): horizontal y vertical
 - Planillas de borradores abiertos por sede (geográfica): horizontal (una fila por borrador) y vertical (una fila por cuota), sin columnas de pagos
 - Descarga en un ZIP de varias planillas de detalle (horizontal o vertical) para una lista de facultades y sedes, con hasta 50 destinos por pedido; el ZIP puede armarse con chequeras emitidas o con borradores abiertos
-- Planillas de pagos con información de contacto (emails institucional y personal)
+- Planillas de pagos con información de contacto (emails institucional y personal) y filtro opcional por sede (geográfica)
 - Generación de planilla de "Lectivo Total Imputación" desde el módulo contable
 - Generación de PDF "Estado de Chequera" (dos hojas: cuotas por producto con subtotales y débitos automáticos agrupados por tipo)
 - Generación del PDF independiente "Materias inscriptas", con bloques por fuente, estados y tablas por curso y período
@@ -173,3 +174,20 @@ o `VERTICAL` y reutiliza los generadores de la planilla de detalle. `origen` es 
 borradores. `destinos` debe tener entre 1 y 50 elementos; los repetidos se deduplican. Una solicitud
 inválida responde `400 Bad Request`. Los XLSX temporales se eliminan después de copiarse al ZIP, y el
 ZIP se borra al terminar la descarga o si falla la generación.
+
+### Planilla de pagos
+
+`GET /api/tesoreria/report/chequeras/planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}`
+
+`GET /api/tesoreria/report/chequeras/planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}`
+
+La primera variante descarga `pagos.xlsx` con todos los pagos de la facultad, el tipo de chequera y el
+lectivo; la segunda agrega el filtro de sede (`geograficaId`). Ambas piden al core la planilla ya
+resuelta en `/api/tesoreria/core/chequeraPago/planilla/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}`,
+donde la sede `0` significa todas: por eso la variante sin sede consulta `0`. Cada fila trae facultad,
+lectivo, tipo de chequera, sede, documento de la persona, `Apellido, Nombre`, `Chequera` (facultad/tipo/serie),
+período `mes/año`, fecha de pago, importe pagado, tipo de pago y los emails institucional y personal;
+los datos faltantes se escriben como vacío o `0`.
+El archivo intermedio se llama `pagos.{facultadId}.{tipoChequeraId}.{lectivoId}.xlsx` y, cuando se usa
+la variante con sede (aunque se pida `0`), `pagos.{facultadId}.{tipoChequeraId}.{lectivoId}.{geograficaId}.xlsx`;
+la descarga siempre se sirve como `pagos.xlsx`.

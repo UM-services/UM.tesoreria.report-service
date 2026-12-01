@@ -96,6 +96,17 @@ public class ChequerasReportController {
         return generateFile(service.generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId), "pagos.xlsx");
     }
 
+    @GetMapping("/planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}")
+    public ResponseEntity<Resource> generatePlanillaPagosByGeografica(@PathVariable Integer facultadId,
+                                                                      @PathVariable Integer tipoChequeraId,
+                                                                      @PathVariable Integer lectivoId,
+                                                                      @PathVariable Integer geograficaId)
+            throws FileNotFoundException {
+        log.debug("Processing ChequerasReportController.generatePlanillaPagosByGeografica");
+        return generateFile(service.generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId, geograficaId),
+                "pagos.xlsx");
+    }
+
     @GetMapping("/estado/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/chequeraSerie/{chequeraSerieId}/alternativa/{alternativaId}")
     public ResponseEntity<Resource> generateEstadoChequera(@PathVariable Integer facultadId,
                                                            @PathVariable Integer tipoChequeraId,

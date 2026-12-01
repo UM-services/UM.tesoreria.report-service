@@ -7,7 +7,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaPagosUseCase;
-import um.tesoreria.report.hexagonal.chequeras.domain.ports.out.ChequeraPagoRepository;
+import um.tesoreria.report.hexagonal.chequeras.domain.ports.out.ChequeraPagoPlanillaRepository;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -22,14 +22,22 @@ import java.util.Date;
 public class GeneratePlanillaPagosUseCaseImpl implements GeneratePlanillaPagosUseCase {
 
     private final Environment environment;
-    private final ChequeraPagoRepository chequeraPagoRepository;
+    private final ChequeraPagoPlanillaRepository chequeraPagoPlanillaRepository;
 
     @Override
     public String generatePlanillaPagos(Integer facultadId, Integer tipoChequeraId, Integer lectivoId) {
+        return generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId, null);
+    }
+
+    @Override
+    public String generatePlanillaPagos(Integer facultadId, Integer tipoChequeraId, Integer lectivoId,
+                                        Integer geograficaId) {
         log.debug("Processing GeneratePlanillaPagosUseCaseImpl.generatePlanillaPagos");
         String path = environment.getProperty("path.reports");
 
-        String filename = path + MessageFormat.format("pagos.{0}.{1}.{2}.xlsx", facultadId, tipoChequeraId, lectivoId);
+        String sufijoSede = geograficaId == null ? "" : "." + geograficaId;
+        String filename = path + MessageFormat.format("pagos.{0}.{1}.{2}{3}.xlsx", facultadId, tipoChequeraId,
+                lectivoId, sufijoSede);
 
         Workbook book = new XSSFWorkbook();
         CellStyle styleNormal = book.createCellStyle();
@@ -65,21 +73,33 @@ public class GeneratePlanillaPagosUseCaseImpl implements GeneratePlanillaPagosUs
         this.setCellString(row, 11, "e-mail Institucional", styleBold);
         this.setCellString(row, 12, "e-mail Personal", styleBold);
 
-        for (var chequeraPago : chequeraPagoRepository.findAllByFacultadIdAndTipoChequeraIdAndLectivoId(facultadId, tipoChequeraId, lectivoId)) {
+        var pagos = chequeraPagoPlanillaRepository.findPlanilla(facultadId, tipoChequeraId, lectivoId,
+                geograficaId == null ? 0 : geograficaId);
+        for (var pago : pagos) {
             row = sheet.createRow(++fila);
-            this.setCellString(row, 0, chequeraPago.getChequeraCuota().getFacultad().getNombre(), styleNormal);
-            this.setCellString(row, 1, chequeraPago.getChequeraCuota().getChequeraSerie().getLectivo().getNombre(), styleNormal);
-            this.setCellString(row, 2, chequeraPago.getChequeraCuota().getTipoChequera().getNombre(), styleNormal);
-            this.setCellString(row, 3, chequeraPago.getChequeraCuota().getChequeraSerie().getGeografica().getNombre(), styleNormal);
-            this.setCellBigDecimal(row, 4, chequeraPago.getChequeraCuota().getChequeraSerie().getPersonaId(), styleNormal);
-            this.setCellString(row, 5, MessageFormat.format("{0}, {1}", chequeraPago.getChequeraCuota().getChequeraSerie().getPersona().getApellido(), chequeraPago.getChequeraCuota().getChequeraSerie().getPersona().getNombre()), styleNormal);
-            this.setCellString(row, 6, MessageFormat.format("{0,number,#}/{1,number,#}/{2,number,#}", chequeraPago.getFacultadId(), chequeraPago.getTipoChequeraId(), chequeraPago.getChequeraSerieId()), styleNormal);
-            this.setCellString(row, 7, MessageFormat.format("{0}/{1,number,#}", chequeraPago.getMes(), chequeraPago.getAnho()), styleNormal);
-            this.setCellOffsetDateTime(row, 8, chequeraPago.getFecha(), dateStyleNormal);
-            this.setCellBigDecimal(row, 9, chequeraPago.getImporte(), styleNormal);
-            this.setCellString(row, 10, chequeraPago.getTipoPago().getNombre(), styleNormal);
-            this.setCellString(row, 11, chequeraPago.getChequeraCuota().getChequeraSerie().getDomicilio().getEmailInstitucional(), styleNormal);
-            this.setCellString(row, 12, chequeraPago.getChequeraCuota().getChequeraSerie().getDomicilio().getEmailPersonal(), styleNormal);
+            this.setCellString(row, 0, pago.getFacultadNombre(), styleNormal);
+            this.setCellString(row, 1, pago.getLectivoNombre(), styleNormal);
+            this.setCellString(row, 2, pago.getTipoChequeraNombre(), styleNormal);
+            this.setCellString(row, 3, pago.getGeograficaNombre(), styleNormal);
+            this.setCellBigDecimal(row, 4, pago.getPersonaId() == null ? BigDecimal.ZERO : pago.getPersonaId(),
+                    styleNormal);
+            this.setCellString(row, 5, MessageFormat.format("{0}, {1}", nullToEmpty(pago.getApellido()),
+                    nullToEmpty(pago.getNombre())), styleNormal);
+            this.setCellString(row, 6, MessageFormat.format("{0,number,#}/{1,number,#}/{2,number,#}",
+                    pago.getFacultadId(), pago.getTipoChequeraId(), pago.getChequeraSerieId()), styleNormal);
+            this.setCellString(row, 7, MessageFormat.format("{0}/{1,number,#}",
+                    pago.getMes() == null ? 0 : pago.getMes(), pago.getAnho() == null ? 0 : pago.getAnho()),
+                    styleNormal);
+            if (pago.getFecha() != null) {
+                this.setCellOffsetDateTime(row, 8, pago.getFecha(), dateStyleNormal);
+            } else {
+                this.setCellString(row, 8, "", styleNormal);
+            }
+            this.setCellBigDecimal(row, 9, pago.getImporte() == null ? BigDecimal.ZERO : pago.getImporte(),
+                    styleNormal);
+            this.setCellString(row, 10, nullToEmpty(pago.getTipoPagoNombre()), styleNormal);
+            this.setCellString(row, 11, nullToEmpty(pago.getEmailInstitucional()), styleNormal);
+            this.setCellString(row, 12, nullToEmpty(pago.getEmailPersonal()), styleNormal);
         }
 
         for (int column = 0; column < sheet.getRow(0).getPhysicalNumberOfCells(); column++) {
@@ -113,7 +133,11 @@ public class GeneratePlanillaPagosUseCaseImpl implements GeneratePlanillaPagosUs
 
     private void setCellString(Row row, int column, String value, CellStyle style) {
         Cell cell = row.createCell(column);
-        cell.setCellValue(value);
+        cell.setCellValue(nullToEmpty(value));
         cell.setCellStyle(style);
+    }
+
+    private String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 }
