@@ -5,6 +5,17 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-07
+
+### Added
+
+- **feat(compras)**: Excel de gastos: `GET /api/tesoreria/report/compras/gastos/excel` descarga `gastos.xlsx` (hoja «Gastos») con todos los gastos, ordenados por número: `#`, `Nombre`, `Cuenta` (nombre), `Número de cuenta` (como texto de 11 dígitos), `Directo` (Sí/No, vacío si el core no lo informa). Fila de títulos fija y con filtro. Slice nuevo `hexagonal/compras` con `GenerateGastosExcelUseCase`, `GastoRepository`, `FeignGastoRepositoryAdapter` y `GastosReportController`.
+- `ArticuloClient` (`@FeignClient` con `contextId = "articuloClient"` y `path = "/api/tesoreria/core/articulo"`) lee `GET /` y el adaptador se queda con los artículos de tipo `gasto`; los nombres de cuenta salen de `CuentaClient` (`/api/tesoreria/core/cuenta/`).
+
+### Tests
+
+- test(compras): `GenerateGastosExcelUseCaseImplTest` (5: encabezados, orden y número como texto, nombre de cuenta sin depender de la escala, Sí/No, título fijo y filtro) y `FeignGastoRepositoryAdapterTest` (3: filtra por tipo, respuesta nula, nombres de cuenta).
+
 ## [0.21.0] - 2026-12-01
 
 ### Added
