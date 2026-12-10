@@ -126,4 +126,23 @@ public class ChequerasReportController {
         return generateTemporaryFile(service.generateMateriasInscriptas(facultadId, tipoChequeraId, chequeraSerieId, alternativaId),
                 "materias-inscriptas.pdf");
     }
+
+    @GetMapping("/consolidado/{anho}/{mes}/{plazo}/xlsx")
+    public ResponseEntity<Resource> generateConsolidadoEmisionXlsx(@PathVariable Integer anho,
+                                                                   @PathVariable Integer mes,
+                                                                   @PathVariable Integer plazo) throws IOException {
+        log.debug("Processing ChequerasReportController.generateConsolidadoEmisionXlsx");
+        return generateTemporaryFile(service.generateConsolidadoEmisionXlsx(anho, mes, plazo),
+                "consolidado-emision.xlsx",
+                MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+    }
+
+    @GetMapping("/consolidado/{anho}/{mes}/{plazo}/pdf")
+    public ResponseEntity<Resource> generateConsolidadoEmisionPdf(@PathVariable Integer anho,
+                                                                  @PathVariable Integer mes,
+                                                                  @PathVariable Integer plazo) throws IOException {
+        log.debug("Processing ChequerasReportController.generateConsolidadoEmisionPdf");
+        return generateTemporaryFile(service.generateConsolidadoEmisionPdf(anho, mes, plazo),
+                "consolidado-emision.pdf", MediaType.APPLICATION_PDF);
+    }
 }
