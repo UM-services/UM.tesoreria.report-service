@@ -76,7 +76,7 @@ public class OpenPdfEstadoChequeraPdfGenerator implements EstadoChequeraPdfGener
             // --- Hoja 1: encabezado + cuotas por producto ---
             writeEncabezado(document, estado, logo, 1);
 
-            Paragraph alternativa = new Paragraph("Alternativa: " + numero(estado.alternativaId()),
+            Paragraph alternativa = new Paragraph("Alternativa: " + alternativaVisible(estado.alternativaId()),
                     new Font(Font.HELVETICA, 11, Font.BOLD, COLOR_ACENTO));
             alternativa.setAlignment(Element.ALIGN_CENTER);
             document.add(alternativa);
@@ -412,6 +412,11 @@ public class OpenPdfEstadoChequeraPdfGenerator implements EstadoChequeraPdfGener
 
     private static String numero(Number value) {
         return value == null ? "" : String.valueOf(value);
+    }
+
+    /** Las series legacy con alternativa 0 no deben informar "0": no tienen alternativa elegida. */
+    private static String alternativaVisible(Integer alternativaId) {
+        return alternativaId == null || alternativaId == 0 ? "—" : String.valueOf(alternativaId);
     }
 
     private static String plano(BigDecimal value) {
