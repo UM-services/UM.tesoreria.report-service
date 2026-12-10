@@ -2,7 +2,7 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.21.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Version](https://img.shields.io/badge/Version-0.23.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-brightgreen)](https://spring.io/projects/spring-cloud)
 [![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
@@ -34,6 +34,7 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Generación de planilla de "Lectivo Total Imputación" desde el módulo contable
 - Generación de PDF "Estado de Chequera" (dos hojas: cuotas por producto con subtotales y débitos automáticos agrupados por tipo)
 - Generación del PDF independiente "Materias inscriptas", con bloques por fuente, estados y tablas por curso y período
+- Consolidado de emisión de chequeras por período y plazo, exportable a Excel y PDF con totales generales
 - Integración con servicios core de Tesorería (Chequera, Legajo, Lectivo, Geográfica, Contable)
 - Endpoints REST para descarga de reportes
 - Configuración avanzada con Spring Cloud y Consul
@@ -218,3 +219,26 @@ orden, apellido y nombre, comprobante, fecha, importe y CBU, más el total acred
 core (`/api/tesoreria/core`) con rutas por path variable; los nulos se escriben como vacío, `0` o `—`, y
 fechas e importes usan formato es-AR. Los archivos se generan en `path.reports` con nombre único y se
 eliminan al cerrarse la descarga.
+
+### Consolidado de emisión de chequeras
+
+`GET /api/tesoreria/report/chequeras/consolidado/{anho}/{mes}/{plazo}/xlsx`
+
+`GET /api/tesoreria/report/chequeras/consolidado/{anho}/{mes}/{plazo}/pdf`
+
+Ambas variantes exportan el consolidado de emisión de chequeras de un período de emisión (`mes`/`anho`)
+y un `plazo` en días. La primera descarga `consolidado-emision.xlsx` (hoja «Consolidado», con panel
+congelado, filtro en la fila de títulos y una fila `TOTAL`) y la segunda `consolidado-emision.pdf`
+(A4 horizontal, con pie de página «Hoja: n»). El consolidado no se calcula en este servicio: se pide ya
+agregado al core en
+`/api/tesoreria/core/consultas/chequeras/consolidado/{anho}/{mes}/{plazo}` y se exporta en el
+orden en que lo entrega el core (agrupado por facultad, lectivo, tipo de chequera y sede).
+
+Las columnas son `Facultad`, `Lectivo`, `Tipo`, `Sede`, `Emit` (chequeras emitidas), `Total Emit`,
+`Cobr` (chequeras cobradas) y `Total Cobr`. El encabezado muestra «UNIVERSIDAD DE MENDOZA», el título,
+el período `MM/aaaa` y el plazo en días; en el PDF los nombres de facultad, lectivo y tipo se escriben
+solo en la primera fila de cada grupo. Los totales generales se calculan sumando las filas (los valores
+nulos cuentan como `0`) y, si el core no devuelve filas, el PDF informa «Sin cuotas para el período y
+plazo indicados.» y el Excel emite solo el encabezado y el `TOTAL`. Los importes se escriben con dos
+decimales y los archivos se generan en `path.reports` con nombre único, eliminándose al cerrarse la
+descarga.

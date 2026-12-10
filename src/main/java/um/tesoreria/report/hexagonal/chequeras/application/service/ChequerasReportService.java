@@ -13,6 +13,8 @@ import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaD
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaDetalleVerticalUseCase;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaDetalleZipUseCase;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaPagosUseCase;
+import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GenerateConsolidadoEmisionPdfUseCase;
+import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GenerateConsolidadoEmisionXlsxUseCase;
 
 import java.util.List;
 
@@ -28,6 +30,8 @@ public class ChequerasReportService {
     private final GeneratePlanillaPagosUseCase generatePlanillaPagosUseCase;
     private final GenerateMateriasInscriptasUseCase generateMateriasInscriptasUseCase;
     private final GenerateEstadoChequeraUseCase generateEstadoChequeraUseCase;
+    private final GenerateConsolidadoEmisionXlsxUseCase generateConsolidadoEmisionXlsxUseCase;
+    private final GenerateConsolidadoEmisionPdfUseCase generateConsolidadoEmisionPdfUseCase;
 
     public String generatePlanillaDetalle(Integer facultadId, Integer lectivoId, Integer geograficaId) {
         return generatePlanillaDetalleUseCase.generatePlanillaDetalle(facultadId, lectivoId, geograficaId);
@@ -69,5 +73,13 @@ public class ChequerasReportService {
                                             Integer alternativaId) {
         return generateMateriasInscriptasUseCase.generateMateriasInscriptas(facultadId, tipoChequeraId,
                 chequeraSerieId, alternativaId);
+    }
+
+    public String generateConsolidadoEmisionXlsx(Integer anho, Integer mes, Integer plazo) {
+        return generateConsolidadoEmisionXlsxUseCase.generate(anho, mes, plazo);
+    }
+
+    public String generateConsolidadoEmisionPdf(Integer anho, Integer mes, Integer plazo) {
+        return generateConsolidadoEmisionPdfUseCase.generate(anho, mes, plazo);
     }
 }
