@@ -26,6 +26,9 @@ graph TD
         G3 --> J
         G5["BorradorClient"]
         G5 --> J
+        G7["ConsolidadoEmisionClient"]
+        G7 --> J
+        N4["OpenPdfConsolidadoEmisionPdfGenerator"]
         J --> K
     end
 
@@ -93,6 +96,7 @@ graph TD
     T2 -.-> P
     Q -.-> N3
     Q -.-> N2
+    Q -.-> N4
     Q -.-> G5
     J --> B
     J --> C

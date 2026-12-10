@@ -5,6 +5,22 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-10
+
+### Added
+
+- **feat(chequeras)**: consolidado de emisión de chequeras por período y plazo, exportable a Excel y PDF: `GET /api/tesoreria/report/chequeras/consolidado/{anho}/{mes}/{plazo}/xlsx` descarga `consolidado-emision.xlsx` (hoja «Consolidado» con panel congelado, filtro en la fila de títulos y fila `TOTAL`) y `GET /api/tesoreria/report/chequeras/consolidado/{anho}/{mes}/{plazo}/pdf` descarga `consolidado-emision.pdf` (A4 horizontal, agrupado por facultad, lectivo y tipo, con pie «Hoja: n»). Columnas: `Facultad`, `Lectivo`, `Tipo`, `Sede`, `Emit`, `Total Emit`, `Cobr` y `Total Cobr`; el encabezado informa «UNIVERSIDAD DE MENDOZA», el período `MM/aaaa` y el plazo en días.
+- El consolidado no se calcula en el servicio: `ConsolidadoEmisionClient` (`@FeignClient` con `contextId = "consolidadoEmisionClient"` y `path = "/api/tesoreria/core/consultas/chequeras/consolidado"`) lo pide agregado al core y `FeignConsolidadoEmisionRepositoryAdapter` lo mapea al modelo `ConsolidadoEmision`; los totales generales suman las filas y los valores nulos cuentan como `0`. El PDF informa «Sin cuotas para el período y plazo indicados.» cuando no hay filas.
+- Nuevos puertos `GenerateConsolidadoEmisionXlsxUseCase` y `GenerateConsolidadoEmisionPdfUseCase`, salidas `ConsolidadoEmisionRepository` y `ConsolidadoEmisionPdfGenerator`, generador `OpenPdfConsolidadoEmisionPdfGenerator` y casos de uso `GenerateConsolidadoEmisionXlsxUseCaseImpl` y `GenerateConsolidadoEmisionPdfUseCaseImpl`; `ChequerasReportService` y `ChequerasReportController` exponen las dos descargas.
+
+### Changed
+
+- `OpenPdfEstadoChequeraPdfGenerator` muestra «Alternativa: —» cuando la serie legacy informa alternativa `0` o nula, en lugar de imprimir `0`.
+
+### Tests
+
+- test(chequeras): `GenerateConsolidadoEmisionXlsxUseCaseImplTest` (encabezado, período, plazo, ocho columnas y fila `TOTAL`), `OpenPdfConsolidadoEmisionPdfGeneratorTest` (contenido agrupado, totales y PDF sin filas) y `ChequerasConsolidadoControllerTest` (ruta, content type, nombre de descarga y borrado del temporal en XLSX y PDF).
+
 ## [0.22.0] - 2026-12-07
 
 ### Added

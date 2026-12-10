@@ -10,6 +10,10 @@ sequenceDiagram
     participant GeneratePlanillaBorradorUseCase
     participant GeneratePlanillaBorradorVerticalUseCase
     participant GenerateEstadoChequeraUseCase
+    participant GenerateConsolidadoEmisionXlsxUseCase
+    participant GenerateConsolidadoEmisionPdfUseCase
+    participant ConsolidadoEmisionClient
+    participant OpenPdfConsolidadoEmisionPdfGenerator
     participant ChequeraClient
     participant BorradorClient
     participant OpenPdfEstadoChequeraPdfGenerator
@@ -132,6 +136,30 @@ sequenceDiagram
     GenerateEstadoChequeraUseCase-->>-ChequerasReportService: filename
     ChequerasReportService-->>-ChequerasReportController: ResponseEntity<Resource>
     ChequerasReportController-->>-User: estado-chequera.pdf
+
+    User->>+ChequerasReportController: GET /consolidado/{anho}/{mes}/{plazo}/xlsx o /pdf
+    ChequerasReportController->>+ChequerasReportService: generateConsolidadoEmisionXlsx() o generateConsolidadoEmisionPdf()
+    alt XLSX
+        ChequerasReportService->>+GenerateConsolidadoEmisionXlsxUseCase: generate(anho, mes, plazo)
+        GenerateConsolidadoEmisionXlsxUseCase->>+ConsolidadoEmisionClient: consultar(anho, mes, plazo)
+        ConsolidadoEmisionClient->>+CoreService: GET /api/tesoreria/core/consultas/chequeras/consolidado/{anho}/{mes}/{plazo}
+        CoreService-->>-ConsolidadoEmisionClient: Lista de ConsolidadoEmisionDto
+        ConsolidadoEmisionClient-->>-GenerateConsolidadoEmisionXlsxUseCase: Filas del consolidado
+        Note over GenerateConsolidadoEmisionXlsxUseCase: Hoja «Consolidado» con panel congelado,<br/>filtro en los títulos y fila TOTAL
+        GenerateConsolidadoEmisionXlsxUseCase-->>-ChequerasReportService: consolidado-emision-*.xlsx
+    else PDF
+        ChequerasReportService->>+GenerateConsolidadoEmisionPdfUseCase: generate(anho, mes, plazo)
+        GenerateConsolidadoEmisionPdfUseCase->>+ConsolidadoEmisionClient: consultar(anho, mes, plazo)
+        ConsolidadoEmisionClient->>+CoreService: GET /api/tesoreria/core/consultas/chequeras/consolidado/{anho}/{mes}/{plazo}
+        CoreService-->>-ConsolidadoEmisionClient: Lista de ConsolidadoEmisionDto
+        ConsolidadoEmisionClient-->>-GenerateConsolidadoEmisionPdfUseCase: Filas del consolidado
+        GenerateConsolidadoEmisionPdfUseCase->>+OpenPdfConsolidadoEmisionPdfGenerator: generate(consolidado, out)
+        Note over OpenPdfConsolidadoEmisionPdfGenerator: A4 horizontal agrupado por<br/>facultad, lectivo y tipo, con TOTAL
+        OpenPdfConsolidadoEmisionPdfGenerator-->>-GenerateConsolidadoEmisionPdfUseCase: PDF escrito
+        GenerateConsolidadoEmisionPdfUseCase-->>-ChequerasReportService: consolidado-emision-*.pdf
+    end
+    ChequerasReportService-->>-ChequerasReportController: filename
+    ChequerasReportController-->>-User: consolidado-emision.xlsx o consolidado-emision.pdf
 
     User->>+ContableReportController: GET /api/tesoreria/report/contable/planilla/lectivo/{lectivoId}
     ContableReportController->>+ContableReportService: generateReport()
