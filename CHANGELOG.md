@@ -5,6 +5,19 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1] - 2026-12-14
+
+### Changed
+
+- **chore:** Actualización de Spring Boot de 4.1.2 a 4.2.0 (`spring-boot-starter-parent`)
+- **chore:** Actualización de Spring Cloud de 2025.1.4 a 2026.0.0 (`spring-cloud.version`)
+- **chore:** Actualización de SpringDoc OpenAPI de 3.1.1 a 3.3.0 (`springdoc-openapi-starter-webmvc-ui`)
+- **chore:** Actualización de OpenPDF de 3.0.5 a 4.0.0
+- **chore:** Actualización de JaCoCo de 0.8.15 a 0.8.16 (`jacoco-maven-plugin`)
+- **chore:** Se eliminan las entradas de `dependencyManagement` de `commons-lang3` (3.21.0) y `commons-fileupload` (1.6.0)
+- **chore:** `Jsonifier` y las pruebas de chequeras usan Jackson 3 (`tools.jackson.*`); se desactiva `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` para conservar el comportamiento ante valores nulos en primitivos
+- **chore:** Actualización de versión a `0.23.1`
+
 ## [0.23.0] - 2026-12-10
 
 ### Added
