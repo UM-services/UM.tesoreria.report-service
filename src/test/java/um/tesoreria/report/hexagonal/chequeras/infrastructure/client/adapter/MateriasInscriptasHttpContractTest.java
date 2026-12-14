@@ -1,5 +1,7 @@
 package um.tesoreria.report.hexagonal.chequeras.infrastructure.client.adapter;
 
+import tools.jackson.databind.DeserializationFeature;
+
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -37,7 +39,7 @@ class MateriasInscriptasHttpContractTest {
     private static HttpServer startCore() {
         try {
             var server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-            var json = JsonMapper.builder().build();
+            var json = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build();
             String encabezado = json.writeValueAsString(EstadoChequeraFixture.referencia());
             String materias = json.writeValueAsString(MateriasInscriptasFixture.dtos());
             server.createContext("/", exchange -> {
