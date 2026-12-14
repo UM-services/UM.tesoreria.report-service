@@ -2,13 +2,13 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.23.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-brightgreen)](https://spring.io/projects/spring-boot)
-[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.4-brightgreen)](https://spring.io/projects/spring-cloud)
+[![Version](https://img.shields.io/badge/Version-0.23.1-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)](https://spring.io/projects/spring-boot)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-brightgreen)](https://spring.io/projects/spring-cloud)
 [![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
-[![SpringDoc OpenAPI](https://img.shields.io/badge/SpringDoc%20OpenAPI-3.1.1-blue)](https://springdoc.org/)
+[![SpringDoc OpenAPI](https://img.shields.io/badge/SpringDoc%20OpenAPI-3.3.0-blue)](https://springdoc.org/)
 [![Apache POI](https://img.shields.io/badge/Apache%20POI-6.0.0-red)](https://poi.apache.org/)
-[![OpenPDF](https://img.shields.io/badge/OpenPDF-3.0.5-red)](https://github.com/LibrePDF/OpenPDF)
+[![OpenPDF](https://img.shields.io/badge/OpenPDF-4.0.0-red)](https://github.com/LibrePDF/OpenPDF)
 [![Lombok](https://img.shields.io/badge/Lombok-1.18.48-pink)](https://projectlombok.org/)
 [![Maven](https://img.shields.io/badge/Maven-3-orange)](https://maven.apache.org/)
 [![Consul](https://img.shields.io/badge/Consul-service%20discovery-orange)](https://developer.hashicorp.com/consul)
@@ -47,12 +47,12 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 ## Tecnologías
 
 - Java 25
-- Spring Boot 4.1.2
-- Spring Cloud 2025.1.4
+- Spring Boot 4.2.0
+- Spring Cloud 2026.0.0
 - Caffeine (para caché)
-- SpringDoc OpenAPI 3.1.1
+- SpringDoc OpenAPI 3.3.0
 - Apache POI 6.0.0 (para reportes Excel)
-- OpenPDF 3.0.5 (para reportes PDF)
+- OpenPDF 4.0.0 (para reportes PDF)
 - Lombok (para reducir código boilerplate)
 
 ## Documentación
