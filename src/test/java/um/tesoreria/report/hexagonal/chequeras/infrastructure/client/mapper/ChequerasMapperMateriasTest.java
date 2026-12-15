@@ -1,5 +1,7 @@
 package um.tesoreria.report.hexagonal.chequeras.infrastructure.client.mapper;
 
+import tools.jackson.databind.DeserializationFeature;
+
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -56,7 +58,7 @@ class ChequerasMapperMateriasTest {
                  {"fuente":"GUARANI","estado":"OK","cursos":[{"curso":null,
                   "periodos":[{"periodo":"FUTURO","materias":[{"materiaId":"X001","nombre":null}]}]}]}]
                 """;
-        List<MateriasEstadoDto> dtos = JsonMapper.builder().build().readValue(json, new TypeReference<>() {});
+        List<MateriasEstadoDto> dtos = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build().readValue(json, new TypeReference<>() {});
         var bloques = mapper.toMaterias(dtos);
         assertThat(bloques.getFirst().fuente()).isEqualTo("OTRA");
         assertThat(bloques.getFirst().estado()).isEqualTo(EstadoMaterias.NO_DISPONIBLE);

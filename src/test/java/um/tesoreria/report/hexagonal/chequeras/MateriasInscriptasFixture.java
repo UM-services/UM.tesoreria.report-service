@@ -1,5 +1,7 @@
 package um.tesoreria.report.hexagonal.chequeras;
 
+import tools.jackson.databind.DeserializationFeature;
+
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 import um.tesoreria.report.hexagonal.chequeras.domain.model.*;
@@ -16,7 +18,7 @@ public final class MateriasInscriptasFixture {
 
     public static List<MateriasEstadoDto> dtos() throws IOException {
         try (var input = MateriasInscriptasFixture.class.getResourceAsStream("/materiasInscriptas/materias-control.json")) {
-            return JsonMapper.builder().build().readValue(input, new TypeReference<List<MateriasEstadoDto>>() {});
+            return JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build().readValue(input, new TypeReference<List<MateriasEstadoDto>>() {});
         }
     }
 
