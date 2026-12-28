@@ -1,0 +1,1 @@
+# Baseline explícita de controllers con imports de entidades/legacy. Hoy en cero.

@@ -1,10 +1,10 @@
 package um.tesoreria.report.hexagonal.contable.domain.model;
 
-import lombok.*;
-import um.tesoreria.report.hexagonal.chequeras.domain.model.Facultad;
-import um.tesoreria.report.hexagonal.chequeras.domain.model.Lectivo;
-import um.tesoreria.report.hexagonal.chequeras.domain.model.Producto;
-import um.tesoreria.report.hexagonal.chequeras.domain.model.TipoChequera;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 

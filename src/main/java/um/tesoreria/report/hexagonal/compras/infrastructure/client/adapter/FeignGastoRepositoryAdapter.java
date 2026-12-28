@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import um.tesoreria.report.hexagonal.compras.domain.model.Gasto;
 import um.tesoreria.report.hexagonal.compras.domain.ports.out.GastoRepository;
 import um.tesoreria.report.hexagonal.compras.infrastructure.client.ArticuloClient;
-import um.tesoreria.report.hexagonal.contable.infrastructure.client.CuentaClient;
+import um.tesoreria.report.hexagonal.compras.infrastructure.client.CuentaGastoClient;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -20,7 +20,7 @@ public class FeignGastoRepositoryAdapter implements GastoRepository {
     static final String TIPO_GASTO = "gasto";
 
     private final ArticuloClient articuloClient;
-    private final CuentaClient cuentaClient;
+    private final CuentaGastoClient cuentaClient;
 
     @Override
     public List<Gasto> findAllGastos() {

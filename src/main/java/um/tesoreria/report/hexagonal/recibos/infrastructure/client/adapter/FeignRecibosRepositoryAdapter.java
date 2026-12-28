@@ -2,12 +2,12 @@ package um.tesoreria.report.hexagonal.recibos.infrastructure.client.adapter;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.ChequeraPagoClient;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.ChequeraSerieClient;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto.ChequeraPagoDto;
 import um.tesoreria.report.hexagonal.recibos.domain.model.Recibo;
 import um.tesoreria.report.hexagonal.recibos.domain.ports.out.RecibosRepository;
 import um.tesoreria.report.hexagonal.recibos.infrastructure.client.FacturacionElectronicaClient;
+import um.tesoreria.report.hexagonal.recibos.infrastructure.client.ReciboChequeraPagoClient;
+import um.tesoreria.report.hexagonal.recibos.infrastructure.client.ReciboChequeraSerieClient;
+import um.tesoreria.report.hexagonal.recibos.infrastructure.client.dto.ReciboChequeraPagoDto;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,8 +19,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FeignRecibosRepositoryAdapter implements RecibosRepository {
 
-    private final ChequeraSerieClient chequeraSerieClient;
-    private final ChequeraPagoClient chequeraPagoClient;
+    private final ReciboChequeraSerieClient chequeraSerieClient;
+    private final ReciboChequeraPagoClient chequeraPagoClient;
     private final FacturacionElectronicaClient facturacionElectronicaClient;
 
     @Override
@@ -34,15 +34,15 @@ public class FeignRecibosRepositoryAdapter implements RecibosRepository {
     @Override
     public List<Recibo> findRecibosByChequera(ChequeraRef chequera) {
         // Año, mes y producto salen del pago de la chequera; se une por chequeraPagoId.
-        Map<Long, ChequeraPagoDto> pagos = chequeraPagoClient
+        Map<Long, ReciboChequeraPagoDto> pagos = chequeraPagoClient
                 .findAllByChequera(chequera.facultadId(), chequera.tipoChequeraId(), chequera.chequeraSerieId())
                 .stream()
-                .collect(Collectors.toMap(ChequeraPagoDto::getChequeraPagoId, Function.identity(), (a, b) -> a));
+                .collect(Collectors.toMap(ReciboChequeraPagoDto::getChequeraPagoId, Function.identity(), (a, b) -> a));
         return facturacionElectronicaClient
                 .findAllByChequera(chequera.facultadId(), chequera.tipoChequeraId(), chequera.chequeraSerieId())
                 .stream()
                 .map(dto -> {
-                    ChequeraPagoDto pago = pagos.get(dto.getChequeraPagoId());
+                    ReciboChequeraPagoDto pago = pagos.get(dto.getChequeraPagoId());
                     return new Recibo(dto.getFacturacionElectronicaId(), chequera.facultadId(),
                             chequera.tipoChequeraId(), chequera.chequeraSerieId(), dto.getChequeraPagoId(),
                             pago == null ? null : pago.getProductoId(),

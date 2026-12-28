@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import um.tesoreria.report.util.Jsonifier;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
@@ -56,7 +55,4 @@ public class ChequeraSerieDto {
     private ArancelTipoDto arancelTipo;
     private GeograficaDto geografica;
 
-    public String jsonify() {
-        return Jsonifier.builder(this).build();
-    }
 }

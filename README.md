@@ -2,7 +2,7 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.23.1-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Version](https://img.shields.io/badge/Version-0.23.2-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)](https://spring.io/projects/spring-boot)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-brightgreen)](https://spring.io/projects/spring-cloud)
 [![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
@@ -39,9 +39,9 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Endpoints REST para descarga de reportes
 - Configuración avanzada con Spring Cloud y Consul
 - Documentación automática con SpringDoc OpenAPI
-- Arquitectura hexagonal (puertos y adaptadores) para los módulos de chequeras y contable
+- Arquitectura hexagonal (puertos y adaptadores) en slices aislados: chequeras, compras, contable, contratados y recibos
+- Cada slice usa sus propios clientes Feign, DTOs y read models locales; el guard `CrossSliceArchitectureGuardTest` impide imports cruzados
 - Diagramas de arquitectura y flujo de reportes
-- Utilidades de serialización JSON para debugging y pruebas
 
 
 ## Tecnologías
@@ -62,6 +62,8 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - [Documentación de API](https://um-services.github.io/UM.tesoreria.report-service/api-documentation)
 - [Guía de Desarrollo](https://um-services.github.io/UM.tesoreria.report-service/development-guide)
 - [Manual de Despliegue](https://um-services.github.io/UM.tesoreria.report-service/deployment-guide)
+- [Arquitectura general](docs/diagrams/arquitectura-general.mmd)
+- [Generación de reportes](docs/diagrams/generacion-reporte.mmd)
 - [Diagrama de Materias inscriptas](docs/diagrams/materias-inscriptas.mmd)
 
 ## Desarrollo
@@ -91,9 +93,14 @@ El servicio estará disponible en `http://localhost:8080/swagger-ui.html` donde 
 
 ### Desarrollo con Docker
 
+La imagen es runtime-only: primero se compila el JAR fuera de Docker y luego se copia a la imagen.
+
 ```bash
+# Compilar el JAR
+mvn -DskipTests package
+
 # Construir la imagen
-docker build -t um-tesoreria-report-service -f Dockerfile.local .
+docker build -t um-tesoreria-report-service .
 
 # Ejecutar el contenedor
 docker run -p 8080:8080 um-tesoreria-report-service

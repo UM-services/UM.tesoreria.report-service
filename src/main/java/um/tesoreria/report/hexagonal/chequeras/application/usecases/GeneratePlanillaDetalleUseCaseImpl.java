@@ -11,7 +11,6 @@ import um.tesoreria.report.hexagonal.chequeras.domain.model.ChequeraSerie;
 import um.tesoreria.report.hexagonal.chequeras.domain.model.CuotaPeriodo;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaDetalleUseCase;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.out.*;
-import um.tesoreria.report.util.Jsonifier;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -140,7 +139,7 @@ public class GeneratePlanillaDetalleUseCaseImpl implements GeneratePlanillaDetal
         // Iterar secuencialmente para escribir sobre la hoja
         for (ChequeraSerie chequeraSerie : allChequeras) {
             if (log.isDebugEnabled()) {
-                log.debug("ChequeraSerie: {}", chequeraSerie.jsonify());
+                log.debug("ChequeraSerie: {}", chequeraSerie.getChequeraSerieId());
                 log.debug("Determinando carrera");
             }
             
@@ -164,7 +163,7 @@ public class GeneratePlanillaDetalleUseCaseImpl implements GeneratePlanillaDetal
             List<ChequeraCuotaPagos> cuotas = allCuotasMap.getOrDefault(cuotasKey, Collections.emptyList());
             
             if (log.isDebugEnabled()) {
-                log.debug("Cuotas: {}", Jsonifier.builder(cuotas).build());
+                log.debug("Cuotas: {}", cuotas.size());
             }
             
             var cuotasMap = cuotas.stream()
@@ -190,13 +189,13 @@ public class GeneratePlanillaDetalleUseCaseImpl implements GeneratePlanillaDetal
             int maxOffset = 0;
             for (CuotaPeriodo periodo : periodos) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Periodo: {}", periodo.jsonify());
+                    log.debug("Periodo: {}/{}", periodo.getMes(), periodo.getAnho());
                 }
                 String periodoKey = periodo.getMes() + "." + periodo.getAnho();
                 var cuotasDelPeriodo = cuotasMap.get(periodoKey);
                 
                 if (log.isDebugEnabled()) {
-                    log.debug("Cuotas del Periodo -> {}", Jsonifier.builder(cuotasDelPeriodo).build());
+                    log.debug("Cuotas del Periodo -> {}", cuotasDelPeriodo == null ? 0 : cuotasDelPeriodo.size());
                 }
                 
                 if (cuotasDelPeriodo != null) {
@@ -224,7 +223,7 @@ public class GeneratePlanillaDetalleUseCaseImpl implements GeneratePlanillaDetal
                         this.setCellBigDecimal(innerRow, 9, chequeraSerie.getBecaPorcentaje(), styleNormal);
 
                         if (log.isDebugEnabled()) {
-                            log.debug("Cuota a escribir -> {}", Jsonifier.builder(cuota).build());
+                            log.debug("Cuota a escribir -> {}", cuota.getChequeraCuotaId());
                         }
                         this.setCellString(innerRow, periodoColumn, cuota.getProducto().getNombre(), styleNormal);
                         if (cuota.getBaja() == 0) {
@@ -237,7 +236,7 @@ public class GeneratePlanillaDetalleUseCaseImpl implements GeneratePlanillaDetal
                         if (!cuota.getChequeraPagos().isEmpty()) {
                             var pago = cuota.getChequeraPagos().getFirst();
                             if (log.isDebugEnabled()) {
-                                log.debug("Pago a escribir -> {}", Jsonifier.builder(pago).build());
+                                log.debug("Pago a escribir -> {}", pago.getChequeraPagoId());
                             }
                             this.setCellOffsetDateTime(innerRow, periodoColumn + 3, pago.getFecha(), dateStyleNormal);
                             this.setCellString(innerRow, periodoColumn + 4, pago.getTipoPago().getNombre(), styleNormal);

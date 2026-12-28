@@ -1,110 +1,81 @@
 ```mermaid
 graph TD
-    A["Usuario Final (API)"]
-    B["Core Service: Chequeras"]
-    C["Core Service: Legajos"]
-    D["Core Service: Lectivo"]
-    E["Core Service: Geográfica"]
-    EE["Core Service: Contable"]
-    B2["Core Service: Contratados"]
+    User["Usuario / API"]
 
-    subgraph "Hexagonal: Infrastructure Layer (Chequeras)"
-        F["ChequerasReportController"]
-        G["ChequeraSerieClient"]
-        H["ChequeraPagoClient"]
-        I["ChequeraCuotaClient"]
-        G3["ChequeraClient"]
-        J["Feign Adapters"]
-        K["ChequerasMapper"]
-        N2["OpenPdfEstadoChequeraPdfGenerator"]
-        G --> J
-        H --> J
-        I --> J
-        G4["MateriasInscriptasClient"]
-        N3["OpenPdfMateriasInscriptasPdfGenerator"]
-        G4 --> J
-        G3 --> J
-        G5["BorradorClient"]
-        G5 --> J
-        G7["ConsolidadoEmisionClient"]
-        G7 --> J
-        N4["OpenPdfConsolidadoEmisionPdfGenerator"]
-        J --> K
+    subgraph Core["Tesoreria Core Service (Feign HTTP)"]
+        CoreChequeras["Chequeras y cuotas"]
+        CoreLegajos["Legajos"]
+        CoreLectivo["Lectivo"]
+        CoreGeografia["Geográfica"]
+        CoreContable["Contable"]
+        CoreContratados["Contratados"]
+        CoreCompras["Artículos y cuentas"]
+        CoreFacturacion["Facturación electrónica"]
     end
 
-    subgraph "Hexagonal: Infrastructure Layer (Contable)"
-        F2["ContableReportController"]
-        G2["LectivoTotalImputacionClient"]
-        J2["FeignLectivoTotalImputacionRepositoryAdapter"]
-        K2["ContableMapper"]
-        G2 --> J2
-        J2 --> K2
+    subgraph Chequeras["Slice hexagonal: chequeras"]
+        ChController["ChequerasReportController"]
+        ChService["ChequerasReportService"]
+        ChUseCases["Use cases: planillas, estado, materias, consolidado, ZIP"]
+        ChPorts["Puertos out: repositorios y generadores PDF"]
+        ChClients["Clientes Feign propios"]
+        ChMapper["ChequerasMapper"]
+        ChPdf["Generadores OpenPDF"]
+        ChController --> ChService --> ChUseCases --> ChPorts
+        ChPorts --> ChClients --> CoreChequeras
+        ChClients --> CoreLegajos
+        ChClients --> CoreLectivo
+        ChClients --> CoreGeografia
+        ChClients --> ChMapper
+        ChPorts --> ChPdf
     end
 
-    subgraph "Hexagonal: Infrastructure Layer (Contratados)"
-        F3["ContratadosReportController"]
-        G6["ContratadosClient"]
-        K3["DTOs Contratados"]
-        G6 --> K3
+    subgraph Compras["Slice hexagonal: compras"]
+        CoController["GastosReportController"]
+        CoUseCase["GenerateGastosExcelUseCaseImpl"]
+        CoPort["GastoRepository"]
+        CoAdapter["FeignGastoRepositoryAdapter"]
+        CoClients["ArticuloClient + CuentaGastoClient"]
+        CoController --> CoUseCase --> CoPort --> CoAdapter --> CoClients --> CoreCompras
     end
 
-    subgraph "Hexagonal: Application Layer"
-        L["ChequerasReportService"]
-        M["GeneratePlanillaDetalleUseCase"]
-        N["GeneratePlanillaPagosUseCase"]
-        R["GeneratePlanillaDetalleVerticalUseCase"]
-        T["GenerateEstadoChequeraUseCase"]
-        L2["ContableReportService"]
-        S["GenerateLectivoTotalImputacionReportUseCaseImpl"]
-        L --> M
-        L --> N
-        L --> R
-        T2["GenerateMateriasInscriptasUseCase"]
-        L --> T2
-        L --> T
-        T3["GeneratePlanillaDetalleZipUseCase"]
-        L --> T3
-        T3 -.-> P
-        T4["GeneratePlanillaBorradorUseCase"]
-        T5["GeneratePlanillaBorradorVerticalUseCase"]
-        L --> T4
-        L --> T5
-        T4 -.-> P
-        T5 -.-> P
-        L2 --> S
-        L3["ContratadosReportService"]
+    subgraph Contable["Slice hexagonal: contable"]
+        CtControllers["ContableReportController, MayorReportController, PlanCuentasReportController, ComprobanteReportController"]
+        CtServices["ContableReportService + use cases"]
+        CtPorts["Puertos out del slice"]
+        CtAdapters["Adaptadores Feign + ContableMapper"]
+        CtClients["Clientes Feign propios: LectivoTotalImputacion, LectivoReporte, Mayor, OrdenPago, Compra, Cuenta, Sede"]
+        CtModels["Read models locales: Facultad, Lectivo, Producto, TipoChequera, Geografica"]
+        CtControllers --> CtServices --> CtPorts --> CtAdapters --> CtClients
+        CtClients --> CoreContable
+        CtAdapters --> CtModels
     end
 
-    subgraph "Hexagonal: Domain Layer"
-        O["Domain Model Chequeras"]
-        O2["Domain Model Contable (2 entities)"]
-        P["Port In: UseCase Interfaces"]
-        Q["Port Out: Repository and PDF Generator Interfaces"]
+    subgraph Contratados["Slice hexagonal: contratados"]
+        CtrController["ContratadosReportController"]
+        CtrService["ContratadosReportService"]
+        CtrClient["ContratadosClient (DTOs propios)"]
+        CtrController --> CtrService --> CtrClient --> CoreContratados
     end
 
-    A --> F
-    A --> F2
-    F --> L
-    F2 --> L2
-    M -.-> P
-    N -.-> P
-    R -.-> P
-    T -.-> P
-    S -.-> P
-    Q -.-> J
-    Q -.-> J2
-    T2 -.-> P
-    Q -.-> N3
-    Q -.-> N2
-    Q -.-> N4
-    Q -.-> G5
-    J --> B
-    J --> C
-    J --> D
-    J --> E
-    J2 --> EE
-    A --> F3
-    F3 --> L3
-    L3 --> G6
-    G6 --> B2
+    subgraph Recibos["Slice hexagonal: recibos"]
+        ReController["RecibosReportController"]
+        ReUseCase["ListRecibosUseCaseImpl"]
+        RePort["RecibosRepository"]
+        ReAdapter["FeignRecibosRepositoryAdapter"]
+        ReClients["Clientes Feign propios: ReciboChequeraSerie, ReciboChequeraPago, FacturacionElectronica"]
+        ReDtos["DTOs locales de series, pagos, productos y facturación"]
+        ReController --> ReUseCase --> RePort --> ReAdapter --> ReClients
+        ReClients --> CoreChequeras
+        ReClients --> CoreFacturacion
+        ReAdapter --> ReDtos
+    end
+
+    User --> ChController
+    User --> CoController
+    User --> CtControllers
+    User --> CtrController
+    User --> ReController
+
+    Note["Regla de aislamiento: ningún slice importa clases de otro slice. Cada slice define sus propios clientes Feign, DTOs y read models locales; el guard de arquitectura lo verifica."]
 ```
