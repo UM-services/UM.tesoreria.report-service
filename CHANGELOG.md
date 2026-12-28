@@ -5,6 +5,28 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.2] - 2026-12-28
+
+### Added
+
+- **test(architecture):** `CrossSliceArchitectureGuardTest` con allowlists shrink-only en `src/test/resources/architecture/` (hoy en cero) para imports cruzados entre slices, capas no reconocidas, imports de entidades en controllers, `@Query` y `@EntityGraph`. El guard admite que `infrastructure` consuma únicamente `domain.ports.in` del slice dueño y permite `configuration`/`util` como paquetes transversales de infraestructura.
+- **test:** `ContableMapperTest`, `FeignLectivoTotalImputacionRepositoryAdapterTest`, `FeignLectivoNombreRepositoryAdapterTest` y `GenerateLectivoTotalImputacionReportUseCaseImplTest`; se actualizaron `FeignGastoRepositoryAdapterTest` y `FeignRecibosRepositoryAdapterTest` (incluye mapeo de chequeras y nombres de cuenta nulos).
+
+### Changed
+
+- **refactor(hexagonal):** eliminados los 14 imports cross-slice de `tesoreria-report`:
+  - `compras`: `CuentaGastoClient` y `CuentaGastoDto` propios reemplazan el uso de `CuentaClient` de `contable` en `FeignGastoRepositoryAdapter`.
+  - `contable`: read models locales `Facultad`, `Lectivo`, `Producto`, `TipoChequera` y `Geografica`; DTOs locales para `LectivoTotalImputacionDto`; `ContableMapper` mapea sin depender de `ChequerasMapper`; `GenerateLectivoTotalImputacionReportUseCaseImpl` consume el puerto local `LectivoNombreRepository`, implementado por `FeignLectivoNombreRepositoryAdapter` con `LectivoReporteClient`.
+  - `recibos`: `ReciboChequeraSerieClient`, `ReciboChequeraPagoClient` y DTOs parciales locales reemplazan los clientes/DTOs de `chequeras` en `FeignRecibosRepositoryAdapter`.
+- **refactor(domain):** eliminado `util/Jsonifier` y los métodos `jsonify()` de modelos de dominio y DTOs de chequeras; los logs de debug usan datos acotados (`chequeraSerieId`, `chequeraCuotaId`, `chequeraPagoId`, conteos) sin serializar objetos completos.
+- **docs:** actualizados `docs/diagrams/arquitectura-general.mmd` y `docs/diagrams/generacion-reporte.mmd` con los cinco slices, sus adaptadores/clientes locales y el flujo de compras, contable y recibos; `README.md` documenta la arquitectura aislada y el guard.
+- **build:** `Dockerfile` pasa a ser runtime-only (sin etapa Maven) y copia el JAR compilado fuera de Docker; se agrega `.dockerignore` para acotar el contexto de build. `pom.xml` parametriza `surefire.forkCount` (1 por defecto; CI usa 2).
+- **ci:** los workflows de publicación descargan el JAR generado por el job de verificación y usan `actions/upload-artifact@v7` / `actions/download-artifact@v8`; `generate-docs` actualiza `actions/upload-pages-artifact@v5`.
+
+### Tests
+
+- `mvn clean test`: 126 tests, 0 failures, 0 errors, 0 skipped. Los tres diagramas Mermaid se validaron con `mmdc` (SVG generado).
+
 ## [0.23.1] - 2026-12-14
 
 ### Changed
