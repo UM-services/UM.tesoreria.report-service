@@ -1,7 +1,6 @@
 package um.tesoreria.report.hexagonal.chequeras.domain.model;
 
 import lombok.*;
-import um.tesoreria.report.util.Jsonifier;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
@@ -50,7 +49,4 @@ public class ChequeraSerie {
     private ArancelTipo arancelTipo;
     private Geografica geografica;
 
-    public String jsonify() {
-        return Jsonifier.builder(this).build();
-    }
 }

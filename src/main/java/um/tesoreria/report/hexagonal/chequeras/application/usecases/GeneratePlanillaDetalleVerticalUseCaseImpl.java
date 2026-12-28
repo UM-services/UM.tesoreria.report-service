@@ -8,7 +8,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.in.GeneratePlanillaDetalleVerticalUseCase;
 import um.tesoreria.report.hexagonal.chequeras.domain.ports.out.*;
-import um.tesoreria.report.util.Jsonifier;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -134,7 +133,7 @@ public class GeneratePlanillaDetalleVerticalUseCaseImpl implements GeneratePlani
 
         for (var chequeraSerie : allChequeras) {
             if (log.isDebugEnabled()) {
-                log.debug("ChequeraSerie: {}", chequeraSerie.jsonify());
+                log.debug("ChequeraSerie: {}", chequeraSerie.getChequeraSerieId());
                 log.debug("Determinando carrera");
             }
 
@@ -159,7 +158,7 @@ public class GeneratePlanillaDetalleVerticalUseCaseImpl implements GeneratePlani
 
             for (var cuota : cuotas) {
                 if (log.isDebugEnabled()) {
-                    log.debug("Cuota determinada -> {}", cuota.jsonify());
+                    log.debug("Cuota determinada -> {}", cuota.getChequeraCuotaId());
                 }
                 row = sheet.createRow(++fila);
                 this.setCellString(row, 0, MessageFormat.format("{0}/{1}/{2,number,#}", chequeraSerie.getFacultadId(), chequeraSerie.getTipoChequeraId(), chequeraSerie.getChequeraSerieId()), styleNormal);
@@ -190,7 +189,7 @@ public class GeneratePlanillaDetalleVerticalUseCaseImpl implements GeneratePlani
                 if (!cuota.getChequeraPagos().isEmpty()) {
                     var pago = cuota.getChequeraPagos().getFirst();
                     if (log.isDebugEnabled()) {
-                        log.debug("Pago a escribir -> {}", Jsonifier.builder(pago).build());
+                        log.debug("Pago a escribir -> {}", pago.getChequeraPagoId());
                     }
                     this.setCellOffsetDateTime(row, 18, pago.getFecha(), dateStyleNormal);
                     this.setCellString(row, 19, pago.getTipoPago().getNombre(), styleNormal);
