@@ -6,9 +6,9 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
-import um.tesoreria.report.hexagonal.chequeras.domain.ports.out.LectivoRepository;
 import um.tesoreria.report.hexagonal.contable.domain.model.LectivoTotalImputacion;
 import um.tesoreria.report.hexagonal.contable.domain.ports.in.GenerateLectivoTotalImputacionReportUseCase;
+import um.tesoreria.report.hexagonal.contable.domain.ports.out.LectivoNombreRepository;
 import um.tesoreria.report.hexagonal.contable.domain.ports.out.LectivoTotalImputacionRepository;
 
 import java.io.File;
@@ -23,7 +23,7 @@ public class GenerateLectivoTotalImputacionReportUseCaseImpl implements Generate
 
     private final Environment environment;
     private final LectivoTotalImputacionRepository repository;
-    private final LectivoRepository lectivoRepository;
+    private final LectivoNombreRepository lectivoNombreRepository;
 
     @Override
     public String generateReport(Integer lectivoId) {
@@ -45,9 +45,9 @@ public class GenerateLectivoTotalImputacionReportUseCaseImpl implements Generate
 
         String sheetName = "Imputaciones";
         try {
-            var lectivo = lectivoRepository.findByLectivoId(lectivoId);
-            if (lectivo != null && lectivo.getNombre() != null) {
-                sheetName = lectivo.getNombre();
+            var nombreLectivo = lectivoNombreRepository.findNombreByLectivoId(lectivoId);
+            if (nombreLectivo != null) {
+                sheetName = nombreLectivo;
             }
         } catch (Exception e) {
             log.warn("Could not retrieve lectivo details for sheet name fallback to default", e);

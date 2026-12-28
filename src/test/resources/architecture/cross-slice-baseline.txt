@@ -1,0 +1,2 @@
+# Baseline explícita de deuda previa. Sólo para archivos existentes.
+# No agregar archivos nuevos: resolver con puertos domain.ports.in o clientes/read models locales del slice.

@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Test;
 import um.tesoreria.report.hexagonal.compras.domain.model.Gasto;
 import um.tesoreria.report.hexagonal.compras.infrastructure.client.ArticuloClient;
 import um.tesoreria.report.hexagonal.compras.infrastructure.client.dto.ArticuloDto;
-import um.tesoreria.report.hexagonal.contable.infrastructure.client.CuentaClient;
-import um.tesoreria.report.hexagonal.contable.infrastructure.client.dto.CuentaPlanDto;
+import um.tesoreria.report.hexagonal.compras.infrastructure.client.CuentaGastoClient;
+import um.tesoreria.report.hexagonal.compras.infrastructure.client.dto.CuentaGastoDto;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,7 +18,7 @@ import static org.mockito.Mockito.when;
 class FeignGastoRepositoryAdapterTest {
 
     private final ArticuloClient articuloClient = mock(ArticuloClient.class);
-    private final CuentaClient cuentaClient = mock(CuentaClient.class);
+    private final CuentaGastoClient cuentaClient = mock(CuentaGastoClient.class);
     private final FeignGastoRepositoryAdapter adapter = new FeignGastoRepositoryAdapter(articuloClient, cuentaClient);
 
     private static ArticuloDto articulo(Long id, String nombre, String tipo) {
@@ -56,13 +56,21 @@ class FeignGastoRepositoryAdapterTest {
     // protects=los nombres de cuenta se indexan por número y se descartan las filas incompletas; fails_when=se cruzan números y nombres o una cuenta sin nombre rompe el listado; no_claim=no prueba cuentas repetidas
     @Test
     void findNombresCuentas_indexesByNumeroAndSkipsIncompleteRows() {
-        CuentaPlanDto caja = new CuentaPlanDto();
+        CuentaGastoDto caja = new CuentaGastoDto();
         caja.setNumeroCuenta(new BigDecimal("10101010001"));
         caja.setNombre("Caja");
-        CuentaPlanDto sinNombre = new CuentaPlanDto();
+        CuentaGastoDto sinNombre = new CuentaGastoDto();
         sinNombre.setNumeroCuenta(new BigDecimal("10101010002"));
         when(cuentaClient.findAll()).thenReturn(List.of(caja, sinNombre));
 
         assertThat(adapter.findNombresCuentas()).isEqualTo(Map.of(new BigDecimal("10101010001"), "Caja"));
+    }
+
+    // protects=una respuesta nula del catálogo de cuentas no rompe el reporte; fails_when=NullPointerException con respuesta nula; no_claim=no prueba el comportamiento ante error HTTP
+    @Test
+    void findNombresCuentas_treatsANullResponseAsEmpty() {
+        when(cuentaClient.findAll()).thenReturn(null);
+
+        assertThat(adapter.findNombresCuentas()).isEmpty();
     }
 }

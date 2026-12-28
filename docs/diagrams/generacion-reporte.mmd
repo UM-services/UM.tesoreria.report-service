@@ -21,7 +21,14 @@ sequenceDiagram
     participant ContableReportService
     participant GenerateLectivoTotalImputacionReportUseCaseImpl
     participant LectivoTotalImputacionClient
-    participant LectivoClient
+    participant FeignLectivoNombreRepositoryAdapter
+    participant LectivoReporteClient as LectivoReporteClient
+    participant GastosReportController
+    participant GenerateGastosExcelUseCaseImpl
+    participant FeignGastoRepositoryAdapter
+    participant RecibosReportController
+    participant ListRecibosUseCaseImpl
+    participant FeignRecibosRepositoryAdapter
     participant ContratadosReportController
     participant ContratadosReportService
     participant ContratadosClient
@@ -164,17 +171,38 @@ sequenceDiagram
     User->>+ContableReportController: GET /api/tesoreria/report/contable/planilla/lectivo/{lectivoId}
     ContableReportController->>+ContableReportService: generateReport()
     ContableReportService->>+GenerateLectivoTotalImputacionReportUseCaseImpl: generateReport()
-    GenerateLectivoTotalImputacionReportUseCaseImpl->>+LectivoTotalImputacionClient: findAllByLectivo()
+    GenerateLectivoTotalImputacionReportUseCaseImpl->>+LectivoTotalImputacionClient: repository.findAllByLectivo()
     LectivoTotalImputacionClient->>+CoreService: GET /api/tesoreria/core/lectivototalimputacion/lectivo/{lectivoId}
     CoreService-->>-LectivoTotalImputacionClient: Lista de LectivoTotalImputacionDto
-    LectivoTotalImputacionClient-->>-GenerateLectivoTotalImputacionReportUseCaseImpl: Lista de LectivoTotalImputacionDto
-    GenerateLectivoTotalImputacionReportUseCaseImpl->>+LectivoClient: findByLectivoId()
-    LectivoClient->>+CoreService: GET /api/tesoreria/core/lectivo/{lectivoId}
-    CoreService-->>-LectivoClient: Datos del lectivo
+    LectivoTotalImputacionClient-->>-GenerateLectivoTotalImputacionReportUseCaseImpl: Filas mapeadas a read models locales del slice contable
+    GenerateLectivoTotalImputacionReportUseCaseImpl->>+FeignLectivoNombreRepositoryAdapter: findNombreByLectivoId()
+    FeignLectivoNombreRepositoryAdapter->>+LectivoReporteClient: findByLectivoId()
+    LectivoReporteClient->>+CoreService: GET /api/tesoreria/core/lectivo/{lectivoId}
+    CoreService-->>-LectivoReporteClient: LectivoReporteDto
+    LectivoReporteClient-->>-FeignLectivoNombreRepositoryAdapter: LectivoReporteDto
+    FeignLectivoNombreRepositoryAdapter-->>-GenerateLectivoTotalImputacionReportUseCaseImpl: Nombre para la hoja (o null)
     Note over GenerateLectivoTotalImputacionReportUseCaseImpl: Genera Excel con columnas:<br/>Facultad, Tipo Chequera, Geográfica,<br/>Producto, Cuenta Contable, Nombre Cuenta
     GenerateLectivoTotalImputacionReportUseCaseImpl-->>-ContableReportService: filename del reporte
     ContableReportService-->>-ContableReportController: filename
     ContableReportController-->>-User: ResponseEntity<Resource>
+
+    User->>+GastosReportController: GET /api/tesoreria/report/compras/gastos/excel
+    GastosReportController->>+GenerateGastosExcelUseCaseImpl: generate()
+    GenerateGastosExcelUseCaseImpl->>+FeignGastoRepositoryAdapter: findAllGastos() / findNombresCuentas()
+    FeignGastoRepositoryAdapter->>+CoreService: GET /api/tesoreria/core/articulo/ y /api/tesoreria/core/cuenta/
+    CoreService-->>-FeignGastoRepositoryAdapter: Artículos y cuentas
+    FeignGastoRepositoryAdapter-->>-GenerateGastosExcelUseCaseImpl: Gastos y nombres de cuentas
+    GenerateGastosExcelUseCaseImpl-->>-GastosReportController: XLSX de gastos
+    GastosReportController-->>-User: gastos.xlsx
+
+    User->>+RecibosReportController: GET /api/tesoreria/report/recibos/facultad/{facultadId}/lectivo/{lectivoId}/persona/{personaId}/documento/{documentoId}
+    RecibosReportController->>+ListRecibosUseCaseImpl: listRecibos(facultadId, lectivoId, personaId, documentoId)
+    ListRecibosUseCaseImpl->>+FeignRecibosRepositoryAdapter: findChequeras() / findRecibosByChequera()
+    FeignRecibosRepositoryAdapter->>+CoreService: GET chequeraSerie/personaLectivo, chequeraPago/chequera y facturacionElectronica/chequera
+    CoreService-->>-FeignRecibosRepositoryAdapter: Series, pagos y comprobantes
+    FeignRecibosRepositoryAdapter-->>-ListRecibosUseCaseImpl: Recibos con producto, año y mes
+    ListRecibosUseCaseImpl-->>-RecibosReportController: Lista de ReciboResponse
+    RecibosReportController-->>-User: JSON de recibos
 
     User->>+ContratadosReportController: GET /api/tesoreria/report/contratados/contrato/{contratoId}/{clausula}
     ContratadosReportController->>+ContratadosReportService: generateContrato(contratoId, clausula)
