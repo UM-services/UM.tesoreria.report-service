@@ -1,10 +1,6 @@
 package um.tesoreria.report.hexagonal.contable.infrastructure.client.dto;
 
 import lombok.Data;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto.FacultadDto;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto.LectivoDto;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto.ProductoDto;
-import um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto.TipoChequeraDto;
 
 import java.math.BigDecimal;
 

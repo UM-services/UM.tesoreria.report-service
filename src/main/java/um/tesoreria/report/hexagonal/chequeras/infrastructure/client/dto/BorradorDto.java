@@ -3,7 +3,6 @@ package um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import um.tesoreria.report.util.Jsonifier;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -40,9 +39,6 @@ public class BorradorDto {
     private List<AlternativaDto> alternativas;
     private List<ArancelTipoDto> arancelTipos;
 
-    public String jsonify() {
-        return Jsonifier.builder(this).build();
-    }
 
     @Data
     @NoArgsConstructor

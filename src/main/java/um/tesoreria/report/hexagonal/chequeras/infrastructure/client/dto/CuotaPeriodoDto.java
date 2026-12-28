@@ -1,7 +1,6 @@
 package um.tesoreria.report.hexagonal.chequeras.infrastructure.client.dto;
 
 import lombok.*;
-import um.tesoreria.report.util.Jsonifier;
 
 @Data
 @NoArgsConstructor
@@ -11,7 +10,4 @@ public class CuotaPeriodoDto {
     private Integer anho;
     private Long cantidad;
 
-    public String jsonify() {
-        return Jsonifier.builder(this).build();
-    }
 }
