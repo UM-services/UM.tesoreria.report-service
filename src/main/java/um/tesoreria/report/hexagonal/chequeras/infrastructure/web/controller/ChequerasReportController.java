@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.chequeras.infrastructure.web.controller;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +27,7 @@ import java.util.Locale;
 import static um.tesoreria.report.util.Tool.generateFile;
 import static um.tesoreria.report.util.Tool.generateTemporaryFile;
 
+@RequierePermiso("report.chequeras.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/chequeras")
 @RequiredArgsConstructor

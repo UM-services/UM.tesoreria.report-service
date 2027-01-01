@@ -2,7 +2,20 @@
 graph TD
     User["Usuario / API"]
 
+    subgraph Seguridad["Seguridad (configuration/security)"]
+        SecFilter["JwtAuthenticationFilter"]
+        SecConfig["SecurityConfiguration"]
+        SecPermiso["PermisoInterceptor"]
+        SecEvaluator["PermisoEvaluator"]
+        SecFeign["FeignAuthorizationConfig"]
+        SecToken["ServiceTokenClient"]
+        SecFilter --> SecConfig
+        SecPermiso --> SecEvaluator
+        SecFeign --> SecToken
+    end
+
     subgraph Core["Tesoreria Core Service (Feign HTTP)"]
+        CoreAuth["Auth: JWKS, /auth/service-token, /permisoEfectivo"]
         CoreChequeras["Chequeras y cuotas"]
         CoreLegajos["Legajos"]
         CoreLectivo["Lectivo"]
@@ -71,11 +84,21 @@ graph TD
         ReAdapter --> ReDtos
     end
 
-    User --> ChController
-    User --> CoController
-    User --> CtControllers
-    User --> CtrController
-    User --> ReController
+    User --> SecFilter
+    SecFilter --> SecPermiso
+    SecConfig --> CoreAuth
+    SecEvaluator --> CoreAuth
+    SecToken --> CoreAuth
+    SecFeign -.-> ChClients
+    SecFeign -.-> CoClients
+    SecFeign -.-> CtClients
+    SecFeign -.-> CtrClient
+    SecFeign -.-> ReClients
+    SecPermiso --> ChController
+    SecPermiso --> CoController
+    SecPermiso --> CtControllers
+    SecPermiso --> CtrController
+    SecPermiso --> ReController
 
-    Note["Regla de aislamiento: ningún slice importa clases de otro slice. Cada slice define sus propios clientes Feign, DTOs y read models locales; el guard de arquitectura lo verifica."]
+    Note["Regla de aislamiento: ningún slice importa clases de otro slice. Cada slice define sus propios clientes Feign, DTOs y read models locales; el guard de arquitectura lo verifica. Todos los endpoints de reportes requieren JWT y el permiso @RequierePermiso de su controller; solo /actuator/health y /error son públicos."]
 ```

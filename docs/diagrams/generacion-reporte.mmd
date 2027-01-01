@@ -35,6 +35,8 @@ sequenceDiagram
     participant Adapters as "Feign Adapters"
     participant CoreService as "Core Services"
 
+    Note over User,CoreService: Toda petición pasa por JwtAuthenticationFilter (Bearer JWT, públicos solo /actuator/health y /error)<br/>y por PermisoInterceptor con la anotación RequierePermiso (report.chequeras.consultar, report.contable.consultar,<br/>report.compras.consultar, report.contratados.consultar, report.recibos.consultar).<br/>Las llamadas Feign reenvían el Authorization del usuario o usan JWT de servicio (ServiceTokenClient).
+
     User->>+ChequerasReportController: GET /planilla/pagos/facultad/{facultadId}/tipoChequera/{tipoChequeraId}/lectivo/{lectivoId}/geografica/{geograficaId}
     ChequerasReportController->>+ChequerasReportService: generatePlanillaPagos(facultadId, tipoChequeraId, lectivoId, geograficaId)
     ChequerasReportService->>+GeneratePlanillaPagosUseCase: generatePlanillaPagos()

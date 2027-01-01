@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.contratados.infrastructure.web.controller;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import static um.tesoreria.report.util.Tool.generateTemporaryFile;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import um.tesoreria.report.hexagonal.contratados.application.service.ContratadosReportService;
 
 /** Reportes PDF del módulo Contratados (menú Contratos de prjGestion). */
+@RequierePermiso("report.contratados.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/contratados")
 @RequiredArgsConstructor

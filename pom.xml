@@ -10,7 +10,7 @@
     </parent>
     <groupId>ar.edu</groupId>
     <artifactId>um.tesoreria.report</artifactId>
-    <version>0.23.2</version>
+    <version>0.24.0</version>
     <name>UM.tesoreria.report-service</name>
     <description>Spring Boot Report Service</description>
     <properties>
@@ -99,7 +99,11 @@
             <artifactId>modelmapper</artifactId>
             <version>3.2.8</version>
         </dependency>
-    </dependencies>
+            <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-oauth2-jose</artifactId>
+        </dependency>
+</dependencies>
 
     <dependencyManagement>
         <dependencies>

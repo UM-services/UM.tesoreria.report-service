@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.recibos.infrastructure.web;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import um.tesoreria.report.hexagonal.recibos.domain.ports.in.ListRecibosUseCase;
 import java.math.BigDecimal;
 import java.util.List;
 
+@RequierePermiso("report.recibos.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/recibos")
 @RequiredArgsConstructor

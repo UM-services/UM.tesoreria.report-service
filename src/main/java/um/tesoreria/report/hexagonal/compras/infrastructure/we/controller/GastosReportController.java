@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.compras.infrastructure.web.controller;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import um.tesoreria.report.hexagonal.compras.domain.ports.in.GenerateGastosExcelUseCase;
 
+@RequierePermiso("report.compras.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/compras/gastos")
 @RequiredArgsConstructor

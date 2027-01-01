@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.contable.infrastructure.web.controller;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -14,6 +15,7 @@ import um.tesoreria.report.hexagonal.contable.domain.ports.in.GenerateMayorExcel
 import um.tesoreria.report.hexagonal.contable.domain.ports.in.GenerateMayorPdfUseCase;
 import um.tesoreria.report.hexagonal.contable.infrastructure.web.dto.MayorExcelRequest;
 
+@RequierePermiso("report.contable.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/contable/mayor")
 @RequiredArgsConstructor
