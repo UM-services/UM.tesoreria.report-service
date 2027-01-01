@@ -1,5 +1,6 @@
 package um.tesoreria.report.hexagonal.contable.infrastructure.web.controller;
 
+import um.tesoreria.report.configuration.security.RequierePermiso;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import um.tesoreria.report.hexagonal.contable.domain.ports.in.GenerateComprobantePdfUseCase;
 
+@RequierePermiso("report.contable.consultar")
 @RestController
 @RequestMapping("/api/tesoreria/report/contable/comprobante")
 @RequiredArgsConstructor

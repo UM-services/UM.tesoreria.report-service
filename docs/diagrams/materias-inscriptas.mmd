@@ -1,3 +1,4 @@
+```mermaid
 sequenceDiagram
     actor Usuario
     participant Web as ChequerasReportController
@@ -6,6 +7,7 @@ sequenceDiagram
     participant Materias as MateriasInscriptasRepository
     participant Core as Core Service
     participant PDF as MateriasInscriptasPdfGenerator
+    Note over Usuario,Core: Requiere JWT Bearer (JwtAuthenticationFilter)<br/>y permiso report.chequeras.consultar (PermisoInterceptor)
     Usuario->>Web: GET chequeras/materias/.../alternativa/...
     Web->>UC: generateMateriasInscriptas
     UC->>Estado: findEstadoChequera (incluye alternativa)
@@ -18,3 +20,4 @@ sequenceDiagram
     PDF-->>UC: Archivo PDF independiente
     UC-->>Web: Ruta del archivo
     Web-->>Usuario: materias-inscriptas.pdf
+```

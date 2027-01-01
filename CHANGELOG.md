@@ -5,6 +5,20 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0] - 2027-01-01
+
+### Added
+
+- **feat(security):** seguridad JWT Bearer con `SecurityConfiguration` (`NimbusJwtDecoder` contra `app.security.jwk-set-uri`, emisor `app.security.issuer` y audiencias configurables `app.security.audiences`, por defecto `tesoreria,tesoreria-report-service`) y `JwtAuthenticationFilter`, que extrae `roles` y `authorities` del JWT y devuelve `401` JSON si falta o es inválido. Solo `/actuator/health`, `/actuator/health/**` y `/error` quedan públicos. La seguridad se activa por defecto (`app.security.enabled`, `matchIfMissing=true`) y se desactiva en tests con `src/test/resources/application.yml`.
+- **feat(security):** `@RequierePermiso` aplicado en los controllers de los cinco slices con las claves `report.chequeras.consultar`, `report.compras.consultar`, `report.contable.consultar` (Contable, Mayor, PlanCuentas y Comprobante), `report.contratados.consultar` y `report.recibos.consultar`. `PermisoInterceptor` + `PermisoEvaluator` consultan `/permisoEfectivo/usuario/{userId}` en el core con caché de 60 segundos; `ROLE_SERVICE` omite el chequeo mientras `permitirServicio` sea `true`.
+- **feat(security):** `FeignAuthorizationConfig` reenvía el header `Authorization` de la petición entrante en llamadas Feign; sin contexto HTTP, `ServiceTokenClient` obtiene y cachea JWT de servicio por audiencia (`client credentials` en `/auth/service-token` con `APP_SERVICE_CLIENT_ID`/`APP_SERVICE_CLIENT_SECRET`), sin emitir token para destinos externos.
+- **deps:** dependencia `spring-security-oauth2-jose` en `pom.xml`.
+
+### Changed
+
+- **config:** `bootstrap.yml` toma `app.logging` de `${APP_LOGGING:info}`, habilita probes de Actuator y expone solo `health,info` sin detalles (`show-details: never`); SpringDoc api-docs y Swagger UI quedan deshabilitados por defecto y controlados por `APP_SWAGGER_ENABLED`.
+- **docs:** `README.md` documenta seguridad, variables de entorno y Swagger opt-in; los diagramas Mermaid reflejan la capa de seguridad y `generate-docs.yml` incluye el diagrama de materias inscriptas en el visor.
+
 ## [0.23.2] - 2026-12-28
 
 ### Added

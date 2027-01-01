@@ -2,8 +2,9 @@
 # UM.tesoreria.report-service
 
 [![Java](https://img.shields.io/badge/Java-25-blue)](https://www.java.com/)
-[![Version](https://img.shields.io/badge/Version-0.23.2-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
+[![Version](https://img.shields.io/badge/Version-0.24.0-blue)](https://github.com/UM-services/UM.tesoreria.report-service)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)](https://spring.io/projects/spring-boot)
+[![Spring Security](https://img.shields.io/badge/Spring%20Security-OAuth2%20JWT-6DB33F)](https://spring.io/projects/spring-security)
 [![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-brightgreen)](https://spring.io/projects/spring-cloud)
 [![OpenFeign](https://img.shields.io/badge/OpenFeign-integraci%C3%B3n%20core-green)](https://spring.io/projects/spring-cloud-openfeign)
 [![SpringDoc OpenAPI](https://img.shields.io/badge/SpringDoc%20OpenAPI-3.3.0-blue)](https://springdoc.org/)
@@ -41,6 +42,7 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Documentación automática con SpringDoc OpenAPI
 - Arquitectura hexagonal (puertos y adaptadores) en slices aislados: chequeras, compras, contable, contratados y recibos
 - Cada slice usa sus propios clientes Feign, DTOs y read models locales; el guard `CrossSliceArchitectureGuardTest` impide imports cruzados
+- Seguridad con JWT Bearer (JWKS, emisor y audiencia configurables), permisos por endpoint con `@RequierePermiso` y propagación de `Authorization` o JWT de servicio en llamadas Feign
 - Diagramas de arquitectura y flujo de reportes
 
 
@@ -49,6 +51,7 @@ Servicio de generación de reportes y documentos para UM Tesorería. Este micros
 - Java 25
 - Spring Boot 4.2.0
 - Spring Cloud 2026.0.0
+- Spring Security OAuth2 JOSE (`spring-security-oauth2-jose`, para validar JWT)
 - Caffeine (para caché)
 - SpringDoc OpenAPI 3.3.0
 - Apache POI 6.0.0 (para reportes Excel)
@@ -89,7 +92,7 @@ mvn clean install
 mvn spring-boot:run
 ```
 
-El servicio estará disponible en `http://localhost:8080/swagger-ui.html` donde podrás consultar la documentación de la API
+El servicio estará disponible en `http://localhost:8080`. SpringDoc OpenAPI y Swagger UI están deshabilitados por defecto; para habilitarlos definí `APP_SWAGGER_ENABLED=true` (entonces la documentación queda en `http://localhost:8080/swagger-ui.html`).
 
 ### Desarrollo con Docker
 
@@ -105,6 +108,16 @@ docker build -t um-tesoreria-report-service .
 # Ejecutar el contenedor
 docker run -p 8080:8080 um-tesoreria-report-service
 ```
+
+## Seguridad
+
+La seguridad está activa por defecto (`app.security.enabled=true`) y se apoya en JWT Bearer validados contra el JWKS del core:
+
+- `SecurityConfiguration` configura `NimbusJwtDecoder` con `app.security.jwk-set-uri` (por defecto `http://tesoreria-core-service:8092/api/tesoreria/core/auth/jwks`), emisor `app.security.issuer` (`tesoreria-core`) y audiencias `app.security.audiences` (`tesoreria,tesoreria-report-service`). El filtro `JwtAuthenticationFilter` toma los claims `roles` (como `ROLE_*`) y `authorities`, y responde `401` JSON cuando el token falta o es inválido. Solo `/actuator/health`, `/actuator/health/**` y `/error` son públicos.
+- Los endpoints de reportes exigen el permiso indicado por `@RequierePermiso` en cada controller (`report.chequeras.consultar`, `report.compras.consultar`, `report.contable.consultar`, `report.contratados.consultar`, `report.recibos.consultar`). `PermisoInterceptor` consulta `PermisoEvaluator`, que pide `/permisoEfectivo/usuario/{userId}` al core (`app.core.base-url`) con un caché de 60 segundos; el rol `ROLE_SERVICE` queda exceptuado por defecto (`permitirServicio=true`).
+- `FeignAuthorizationConfig` propaga el header `Authorization` de la petición entrante; si no hay petición HTTP (jobs, schedulers) o no trae token, `ServiceTokenClient` obtiene y cachea un JWT de servicio por audiencia mediante `client credentials` contra `/auth/service-token` usando `APP_SERVICE_CLIENT_ID` y `APP_SERVICE_CLIENT_SECRET`. Los destinos externos no reciben token.
+- Actuator expone `health,info` con probes habilitados y sin detalles (`show-details: never`). `${APP_LOGGING:info}` controla el nivel de logs.
+- En pruebas se desactiva con `app.security.enabled=false` (`src/test/resources/application.yml`).
 
 ## Contribución
 
